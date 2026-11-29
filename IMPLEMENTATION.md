@@ -1,28 +1,137 @@
 # RoomSync implementation tracker
 
-## Delivered in this build
+## Stage 0 — repository audit and backend plan
 
-- [x] Responsive RoomSync product shell and premium design system
-- [x] Search controls with live sample-result filtering
-- [x] Room, flatmate and group-rental discovery flows
-- [x] Cost estimator with recurring, refundable and one-time totals
-- [x] Property save states, search feedback and accessible dialogs
-- [x] Explicit demo-data labelling and age-safe entry point
-- [x] Static deployment configuration
+**Status:** complete on 29 November 2026. This stage changed documentation only; no
+application behaviour, dependencies, credentials or deployment access were changed.
 
-## Planned platform milestones
+### Current architecture
 
-- [ ] Next.js + TypeScript modular-monolith migration
-- [ ] Supabase Auth, verification, age gate and server-side RBAC
-- [ ] PostgreSQL / Prisma data model and moderated listing workflow
-- [ ] Provider adapters for Mapbox, payments, email and realtime chat
-- [ ] Persistent matching, group-rental and expense-management APIs
-- [ ] Automated unit, integration and browser test coverage
+RoomSync is presently a small **static HTML/CSS/JavaScript prototype**, served from
+`dist/`. It is not currently a Next.js, React or TypeScript application.
 
-## Integration notes
+| Area | Current state |
+| --- | --- |
+| Runtime | Static browser page; can be served with Python's built-in HTTP server |
+| UI | One responsive marketing/discovery page in `dist/index.html` |
+| Styling | Hand-authored CSS in `dist/styles.css` and dropdown alignment overrides in `dist/dropdowns.css` |
+| Browser behaviour | Vanilla JavaScript in `dist/app.js` |
+| Hosting | Static-site manifest at `.openai/hosting.json` |
+| Package manager / dependencies | None; no `package.json` or lockfile exists |
+| Tests / CI | None; no test runner or GitHub Actions workflow exists |
+| Environment configuration | No `.env` or `.env.example` exists |
 
-This first hosted build deliberately runs in **demo mode**: listings, compatibility
-and commute information are illustrative, not live. Authentication, payments,
-messaging, maps and uploads need their respective credentials and a secured backend
-before production use. Adult-only matching and direct messaging must be enforced on
-the server before launch.
+### Existing frontend experience
+
+- Branded RoomSync homepage, responsive navigation, localities, trust copy and footer.
+- Search controls for locality, budget and move-in preference.
+- Demo room, flatmate and group-rental discovery modes.
+- Browser-only filtering of in-memory listing arrays.
+- Browser-only saved-property toggle using a JavaScript `Set` (lost on refresh).
+- Browser-only cost calculator, toast feedback and light/dark colour mode.
+- An accessible modal cost calculator and demo/illustrative-content labels.
+
+The existing visual system should be retained during the migration. The single-page
+prototype does not yet have dedicated signup, login, profile, listing-creation,
+dashboard, property-detail, saved-properties or admin pages.
+
+### Existing backend and database status
+
+- No API routes, server functions, authentication middleware or authorization logic.
+- No Supabase integration, Prisma schema, PostgreSQL connection or migration history.
+- No database models, persistent file storage, realtime subscriptions or provider adapters.
+- No secrets are tracked in the repository. `.openai/hosting.json` contains only the
+  hosted project's non-secret identifier and static-directory declaration.
+
+### Mock data and non-functional product actions
+
+`dist/app.js` contains hardcoded `listings`, `mates` and `groups` arrays, including
+illustrative compatibility and rent details. These must not be treated as production
+inventory or user profiles.
+
+The following controls intentionally show explanatory feedback rather than complete
+their apparent product action: sign in, account creation, see all spaces, matching
+preview, virtual tour, locality exploration and safety approach. The search form and
+heart icon work only against local demo data. No user information, payment, messaging,
+listing or viewing request is submitted anywhere.
+
+### Recommended backend architecture
+
+Adopt a **Next.js App Router modular monolith**, preserving the current page as the
+marketing/discovery presentation layer while progressively replacing demo behaviour.
+
+1. Migrate the `dist/` layout into typed React components and keep the CSS design
+   tokens/layout intact during the migration.
+2. Use Next.js route handlers as the API boundary. Validate every request with Zod.
+3. Use Supabase Auth for sessions and identity. Derive the authenticated subject from
+   the server session; never accept browser-supplied user IDs or roles for access
+   decisions.
+4. Use Supabase PostgreSQL via Prisma for application data. Keep domain services
+   separate from route handlers and use transactions for multi-record mutations.
+5. Use Supabase Storage only for validated, authorized listing/profile media. Add
+   RLS and signed URLs before exposing any private objects.
+6. Add a small repository abstraction only where it improves testability; avoid
+   premature microservices. Provider interfaces for maps, mail, payments and realtime
+   can be added when their dedicated stages begin.
+
+### Initial data model for the first working journey
+
+The first user journey is: register → complete profile → create draft property →
+publish/manage own property → view it after refresh.
+
+| Entity | Purpose |
+| --- | --- |
+| `User` | Application record linked one-to-one to the Supabase Auth subject |
+| `Profile` | Private user details, preferences, completion state and avatar reference |
+| `UserRole` | Server-enforced roles; supports compatible roles per user |
+| `Property` | Owner-created listing, approximate area, pricing, availability and status |
+| `PropertyMedia` | Ordered, validated media metadata; no public exact-address disclosure |
+| `Amenity` | Normalized amenity catalogue |
+| `PropertyAmenity` | Property-to-amenity relation |
+| `SavedProperty` | Per-user saved listings with duplicate prevention |
+
+This foundation deliberately excludes matching preferences, chat, group rentals,
+appointments, reports and payments until their assigned stages. Matching and private
+messaging must be gated to eligible adults in server-side authorization rules; younger
+visitors may only access the future general-information/guardian-assisted flow.
+
+### Staged implementation checklist
+
+- [x] **Stage 0:** Audit static prototype, identify mocks/gaps, and document the migration plan.
+- [ ] **Stage 1:** Establish Next.js/TypeScript, Prisma + Supabase PostgreSQL, schema,
+  migrations, seed, environment validation, API utilities and health endpoint.
+- [ ] **Stage 2:** Supabase Auth, secure sessions, server authorization and profiles.
+- [ ] **Stage 3:** Authorized property-listing CRUD and draft/publish lifecycle.
+- [ ] **Stage 4:** Connect account and property flows to the existing visual interface.
+- [ ] **Stage 5:** Published-listing discovery, filters, pagination and saved properties.
+- [ ] **Stage 6:** Deterministic, explainable flatmate compatibility matching.
+- [ ] **Stage 7:** Consent-gated messaging and viewing appointments.
+- [ ] **Stage 8:** Admin moderation, reports, auditing and trust tooling.
+- [ ] **Stage 9:** RLS, rate limits, automated tests, monitoring and controlled-beta readiness.
+
+### Stage 1 prerequisites and safe local path
+
+Stage 1 should introduce a `.env.example` containing variable *names and comments
+only*. Development requires a Supabase project (local Supabase CLI stack or a separate
+development project), its PostgreSQL connection URL, Supabase URL, browser-safe anon
+key and server-only service role key. The service role key must never be exposed to the
+browser or committed. No paid provider, live payment or public deployment is required
+for Stage 1.
+
+### Audit validation
+
+- Repository file inventory inspected.
+- Git history and clean working tree checked before this documentation update.
+- No package manifest, lockfile, API route, Prisma/Supabase directory, environment
+  file, test suite, CI workflow or backend implementation found.
+- Existing client script previously passes `node --check`; this stage does not modify it.
+
+### Known issues / launch blockers
+
+- Every product dataset is hardcoded demo data and disappears or resets in the browser.
+- The current host serves static assets only; it cannot safely support authentication,
+  API routes or a database without the Stage 1 migration.
+- No user journeys requiring accounts, owner authorization, listing moderation, media
+  validation, persistence or privacy protections exist yet.
+
+**Exact next stage:** Stage 1 — Backend foundation and database.
