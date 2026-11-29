@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#102c25" />
+  <meta name="description" content="RoomSync — shared living, made clearer." />
+  <title>RoomSync — Better homes. Better company.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#discover">Skip to discoveries</a>
+  <header class="nav-shell">
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#top" class="brand" aria-label="RoomSync home"><i></i><span>room</span>sync</a>
+      <div class="nav-links"><a href="#discover">Discover</a><a href="#match">Matching</a><a href="#how">How it works</a></div>
+      <div class="nav-actions"><button class="theme-button" aria-label="Toggle colour theme">◐</button><button class="text-button" data-toast="Sign in connects when secure authentication is configured.">Sign in</button><button class="pill primary" data-toast="Welcome! Create-account flow is coming with the secure backend.">Create free account</button></div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy reveal">
+        <p class="eyebrow"><b></b> Bengaluru · thoughtfully shared</p>
+        <h1>Find your <em>space.</em><br>Find your people.</h1>
+        <p class="hero-note">Rooms, people and homes that make everyday living feel a little more aligned.</p>
+      </div>
+      <div class="hero-image" role="img" aria-label="Sunlit modern apartment lounge"></div>
+      <div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div>
+      <div class="hero-stamp"><span>●</span> Built for better living<br><small>Scroll to explore</small></div>
+      <form class="finder" id="finder">
+        <div class="search-field location"><label for="place">Where?</label><select id="place"><option value="all">Anywhere in Bengaluru</option><option value="Indiranagar">Indiranagar</option><option value="Koramangala">Koramangala</option><option value="HSR Layout">HSR Layout</option></select></div>
+        <div class="search-field"><label for="budget">Your budget</label><select id="budget"><option value="all">Any monthly rent</option><option value="25">Up to ₹25k</option><option value="35">Up to ₹35k</option><option value="45">Up to ₹45k</option></select></div>
+        <div class="search-field"><label for="move">Moving in</label><select id="move"><option value="all">I’m flexible</option><option value="soon">In the next 30 days</option><option value="later">In 1–3 months</option></select></div>
+        <button class="search-go" type="submit"><span>Find a fit</span><b>⌕</b></button>
+      </form>
+      <p class="demo-label">Demo experience · not live listings or commute data</p>
+    </section>
+
+    <section class="quick-choices" aria-label="Choose a discovery path">
+      <button class="choice selected" data-mode="room"><strong>01</strong><span>Find a room</span><i>↗</i></button>
+      <button class="choice" data-mode="mate"><strong>02</strong><span>Find a flatmate</span><i>↗</i></button>
+      <button class="choice" data-mode="group"><strong>03</strong><span>Find a flat together</span><i>↗</i></button>
+    </section>
+
+    <section class="discovery-section" id="discover">
+      <div class="section-head"><div><p class="eyebrow">A little closer to right</p><h2 id="discover-title">Rooms worth coming home to.</h2></div><button class="underlined" data-toast="All listings will be available once verified inventory is connected.">See all spaces</button></div>
+      <div class="listing-grid" id="listing-grid"></div>
+    </section>
+
+    <section class="match-band" id="match">
+      <div class="match-copy"><p class="eyebrow light">Less guesswork, more good mornings</p><h2>Compatibility, with the <em>why</em> included.</h2><p>Match around the routines that shape a shared home—not surface-level labels. You stay in control of what matters most.</p><button class="pill lime" data-toast="Compatibility is a transparent demo. Answers are never used to infer sensitive traits.">Try the match preview</button></div>
+      <div class="match-card" aria-label="Compatibility score example">
+        <div class="match-top"><span>Sample match</span><button class="more" aria-label="More information" data-toast="Scores are illustrative and never guarantee a living outcome.">i</button></div>
+        <div class="score"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48"/><circle class="progress" cx="60" cy="60" r="48"/></svg><b>86<small>%</small></b><span>Aligned</span></div>
+        <div class="traits"><span>✓ Similar move-in timing</span><span>✓ Compatible budget range</span><span>✓ Shared quiet hours</span></div>
+        <p>Based on 7 demo preferences. See the potential trade-off: different cooking rhythms.</p>
+      </div>
+    </section>
+
+    <section class="tools-section">
+      <article class="cost-tool"><div><p class="eyebrow">The full picture</p><h2>What does it actually cost to move?</h2><p>Bring rent, deposits and recurring bills into one calm comparison.</p><button class="pill dark" id="open-cost">Estimate your monthly cost</button></div><div class="receipt"><div><span>Monthly rent</span><b>₹ 28,000</b></div><div><span>Estimated shared bills</span><b>₹ 4,500</b></div><hr><div class="receipt-total"><span>Monthly total</span><b>₹ 32,500</b></div><small>Illustrative estimate</small></div></article>
+      <article class="tour-tool"><div class="tour-image" role="img" aria-label="Apartment window and plants"><button class="play" data-toast="A virtual tour opens only for verified listings with uploaded panoramic media.">▶</button></div><div class="tour-caption"><span>VIEW BEFORE YOU VISIT</span><h3>Virtual viewing, with no pretending.</h3><p>When a listing has a tour, you’ll know. When it doesn’t, we say that too.</p></div></article>
+    </section>
+
+    <section class="localities"><div class="section-head"><div><p class="eyebrow">Start nearby</p><h2>Popular ways to live in Bengaluru.</h2></div></div><div class="locality-grid"><button class="loc loc-one"><span>Indiranagar</span><small>Cafés, metro, late nights</small></button><button class="loc loc-two"><span>Koramangala</span><small>Easy energy, everyday essentials</small></button><button class="loc loc-three"><span>HSR Layout</span><small>Green lanes, growing teams</small></button></div></section>
+
+    <section class="how" id="how"><p class="eyebrow">Less noise, more clarity</p><h2>A more considered way to move.</h2><div class="steps"><article><strong>01</strong><h3>Tell us your rhythm</h3><p>Set the practicals—timing, budget, locality—and the things that make a home work for you.</p></article><article><strong>02</strong><h3>Compare with context</h3><p>Look beyond the advertised rent: see confirmed details, total-cost estimates and availability.</p></article><article><strong>03</strong><h3>Make a confident move</h3><p>Connect through safe, consent-first flows when the full platform is connected.</p></article></div></section>
+
+    <section class="safety"><div><p class="eyebrow light">Trust takes work</p><h2>Good company starts with safer choices.</h2></div><div><p>RoomSync is designed around consent, clear listing context and moderated pathways. Adult-only matching and private conversations are protected areas—general discovery can stay family-friendly.</p><button class="underlined light-link" data-toast="Safety and verification controls will require a production backend and moderation team.">Explore our safety approach</button></div></section>
+  </main>
+  <footer><a class="brand" href="#top"><i></i><span>room</span>sync</a><p>Better homes. Better company.</p><div><a href="#discover">Discover</a><a href="#match">Matching</a><a href="#how">How it works</a></div><small>© 2026 RoomSync · Product demo</small></footer>
+
+  <dialog id="cost-dialog"><button class="dialog-close" aria-label="Close calculator">×</button><p class="eyebrow">Cost estimator</p><h2>Build a clearer monthly picture.</h2><p class="dialog-note">All values are private to this browser and for planning only.</p><form id="cost-form"><label>Monthly rent <input type="number" id="rent" value="28000" min="0" step="500"></label><label>Shared monthly bills <input type="number" id="bills" value="4500" min="0" step="100"></label><label>Refundable deposit <input type="number" id="deposit" value="84000" min="0" step="500"></label><label>One-time move-in costs <input type="number" id="move-cost" value="2000" min="0" step="100"></label></form><div class="totals"><span><small>Monthly cost</small><b id="monthly-total">₹32,500</b></span><span><small>Initial cash needed</small><b id="initial-total">₹119,000</b></span></div></dialog>
+  <div class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
