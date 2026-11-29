@@ -1,0 +1,10 @@
+/* Centre both the selected value and the items in every hero search dropdown. */
+.search-field select {
+  padding-inline: 1.3rem;
+  text-align: center;
+  text-align-last: center;
+}
+
+.search-field select option {
+  text-align: center;
+}
