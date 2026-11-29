@@ -98,9 +98,10 @@ visitors may only access the future general-information/guardian-assisted flow.
 ### Staged implementation checklist
 
 - [x] **Stage 0:** Audit static prototype, identify mocks/gaps, and document the migration plan.
-- [ ] **Stage 1:** Source foundation created; package installation, Prisma generation,
-  migration execution, seed execution and production build remain blocked on registry
-  access and Supabase development credentials.
+- [ ] **Stage 1:** Application foundation, dependency installation, Prisma generation,
+  schema validation, type check, production build and health-endpoint verification
+  completed. Database migration/seed execution remains blocked on Supabase development
+  credentials.
 - [ ] **Stage 2:** Supabase Auth, secure sessions, server authorization and profiles.
 - [ ] **Stage 3:** Authorized property-listing CRUD and draft/publish lifecycle.
 - [ ] **Stage 4:** Connect account and property flows to the existing visual interface.
@@ -141,13 +142,16 @@ for Stage 1.
 
 ## Stage 1 — backend foundation and database
 
-**Status:** source implementation prepared; external verification is blocked.
+**Status:** application foundation validated; database verification is blocked only by
+missing Supabase development credentials.
 
 ### Implemented source foundation
 
 - Added a strict Next.js App Router and TypeScript project configuration.
 - Added runtime scripts for development, build, type checking, Prisma generation,
   migrations and seed execution.
+- Installed current patched Next.js, Prisma, PostgreSQL driver-adapter and Zod packages
+  with a committed package lockfile.
 - Added server-only environment schema validation and a credential-safe `.env.example`.
 - Added consistent JSON API success/error helpers and Zod JSON-body validation helper.
 - Added `GET /api/health` source route. It validates configured server environment
@@ -170,22 +174,27 @@ for Stage 1.
 | `SUPABASE_SERVICE_ROLE_KEY` | Privileged server-only Supabase operations, if later required | Never expose or commit |
 | `NEXT_PUBLIC_APP_URL` | Application origin used by future auth redirects | Public |
 
-### Required follow-up commands after access is restored
+### Required follow-up commands after a Supabase development project is configured
 
-1. Run `npm install` to install the pinned dependencies and create `package-lock.json`.
-2. Copy `.env.example` to `.env` and supply a separate Supabase development project's
+1. Copy `.env.example` to `.env` and supply a separate Supabase development project's
    real pooler URLs/keys.
-3. Run `npm run db:generate`, `npm run db:migrate:dev` and `npm run db:seed`.
-4. Run `npm run typecheck` and `npm run build`.
-5. Start the app with `npm run dev` and verify `GET /api/health` returns `200`.
+2. Run `npm run db:migrate:dev` and `npm run db:seed`.
+3. Confirm migration and seeded amenity rows in that development database.
 
 ### Actual validation results
 
-- `npm install --offline --ignore-scripts`: **blocked**. npm has no cached metadata for
-  `@prisma/client`, and registry network access is unavailable.
-- Prisma generate, migration apply, seed execution, type check and production build:
-  **not run**, because dependencies cannot be installed and no Supabase database
-  credential has been supplied.
+- Dependency installation: **passed**. The default npm/Prisma caches were inaccessible,
+  so a temporary cache directory was used without modifying home-directory ownership.
+- `npm run db:generate`: **passed** with Prisma Client 7.10.1.
+- `npx prisma validate`: **passed**; the schema is valid.
+- `npm run typecheck`: **passed**.
+- `npm run build`: **passed** with Next.js 16.4.6.
+- Local production server: **passed**. `GET /api/health` returned `200` with the expected
+  JSON response and the root route returned `200`.
+- Dependency audit: no critical runtime finding remains after updating Next.js, Prisma
+  and Zod. npm still reports three high-severity findings in Prisma's development CLI
+  dependency tree; they are not included in a production install and have no currently
+  available non-breaking upstream fix.
 - No migration has been applied to a database; the SQL migration is source-controlled
   only. No claim is made that Prisma has connected successfully.
 
@@ -197,5 +206,5 @@ for Stage 1.
   full visual experience is part of Stage 4 after the backend is tested.
 - Supabase Auth is intentionally not configured until Stage 2.
 
-**Exact next action:** restore npm registry access and provide a Supabase development
-project's credentials locally, then finish Stage 1 verification before starting Stage 2.
+**Exact next action:** configure a Supabase development project's credentials locally,
+then run the migration and seed before starting Stage 2.
