@@ -98,8 +98,9 @@ visitors may only access the future general-information/guardian-assisted flow.
 ### Staged implementation checklist
 
 - [x] **Stage 0:** Audit static prototype, identify mocks/gaps, and document the migration plan.
-- [ ] **Stage 1:** Establish Next.js/TypeScript, Prisma + Supabase PostgreSQL, schema,
-  migrations, seed, environment validation, API utilities and health endpoint.
+- [ ] **Stage 1:** Source foundation created; package installation, Prisma generation,
+  migration execution, seed execution and production build remain blocked on registry
+  access and Supabase development credentials.
 - [ ] **Stage 2:** Supabase Auth, secure sessions, server authorization and profiles.
 - [ ] **Stage 3:** Authorized property-listing CRUD and draft/publish lifecycle.
 - [ ] **Stage 4:** Connect account and property flows to the existing visual interface.
@@ -135,3 +136,66 @@ for Stage 1.
   validation, persistence or privacy protections exist yet.
 
 **Exact next stage:** Stage 1 — Backend foundation and database.
+
+---
+
+## Stage 1 — backend foundation and database
+
+**Status:** source implementation prepared; external verification is blocked.
+
+### Implemented source foundation
+
+- Added a strict Next.js App Router and TypeScript project configuration.
+- Added runtime scripts for development, build, type checking, Prisma generation,
+  migrations and seed execution.
+- Added server-only environment schema validation and a credential-safe `.env.example`.
+- Added consistent JSON API success/error helpers and Zod JSON-body validation helper.
+- Added `GET /api/health` source route. It validates configured server environment
+  variables without returning any secret values.
+- Added Prisma configuration, PostgreSQL schema, migration lock, an initial SQL
+  migration and an idempotent development amenity seed script.
+- Added the initial entities: `User`, `Profile`, `UserRole`, `Property`,
+  `PropertyMedia`, `Amenity`, `PropertyAmenity` and `SavedProperty`.
+- Added unique constraints and indexes for role lookup, property discovery/ownership,
+  property media ordering and saved-property deduplication.
+
+### Required environment variables
+
+| Variable | Use | Exposure |
+| --- | --- | --- |
+| `DATABASE_URL` | Transaction-pooler URL for runtime serverless connections | Server only |
+| `DIRECT_URL` | Session-pooler/direct URL for Prisma migrations | Server only |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL for Stage 2 browser client | Public when Stage 2 uses it |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser-safe Supabase anonymous key for Stage 2 | Public when Stage 2 uses it |
+| `SUPABASE_SERVICE_ROLE_KEY` | Privileged server-only Supabase operations, if later required | Never expose or commit |
+| `NEXT_PUBLIC_APP_URL` | Application origin used by future auth redirects | Public |
+
+### Required follow-up commands after access is restored
+
+1. Run `npm install` to install the pinned dependencies and create `package-lock.json`.
+2. Copy `.env.example` to `.env` and supply a separate Supabase development project's
+   real pooler URLs/keys.
+3. Run `npm run db:generate`, `npm run db:migrate:dev` and `npm run db:seed`.
+4. Run `npm run typecheck` and `npm run build`.
+5. Start the app with `npm run dev` and verify `GET /api/health` returns `200`.
+
+### Actual validation results
+
+- `npm install --offline --ignore-scripts`: **blocked**. npm has no cached metadata for
+  `@prisma/client`, and registry network access is unavailable.
+- Prisma generate, migration apply, seed execution, type check and production build:
+  **not run**, because dependencies cannot be installed and no Supabase database
+  credential has been supplied.
+- No migration has been applied to a database; the SQL migration is source-controlled
+  only. No claim is made that Prisma has connected successfully.
+
+### Known issues
+
+- The existing hosted site remains the static `dist/` demo. It is deliberately not
+  replaced by the unverified Next.js foundation.
+- The temporary Next.js root page is a migration placeholder; preserving and wiring the
+  full visual experience is part of Stage 4 after the backend is tested.
+- Supabase Auth is intentionally not configured until Stage 2.
+
+**Exact next action:** restore npm registry access and provide a Supabase development
+project's credentials locally, then finish Stage 1 verification before starting Stage 2.
