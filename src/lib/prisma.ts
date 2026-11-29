@@ -3,8 +3,13 @@ import { PrismaClient } from "@prisma/client";
 import { requireDatabaseUrl } from "@/lib/env";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
-const adapter = new PrismaPg({ connectionString: requireDatabaseUrl() });
 
-export const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter });
+// Do not construct the adapter during module evaluation. Next.js evaluates route
+// modules while building, and a production build must not need live DB credentials.
+export function getPrisma() {
+  if (globalForPrisma.prisma) return globalForPrisma.prisma;
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+  const client = new PrismaClient({ adapter: new PrismaPg({ connectionString: requireDatabaseUrl() }) });
+  if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = client;
+  return client;
+}

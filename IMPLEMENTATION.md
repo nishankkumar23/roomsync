@@ -204,7 +204,93 @@ missing Supabase development credentials.
   replaced by the unverified Next.js foundation.
 - The temporary Next.js root page is a migration placeholder; preserving and wiring the
   full visual experience is part of Stage 4 after the backend is tested.
-- Supabase Auth is intentionally not configured until Stage 2.
+- Supabase Auth and the server-side RBAC source have now been added by the production
+  upgrade Phase 1 below. They remain unexercised until a Supabase development project
+  is configured and this migration is applied.
 
 **Exact next action:** configure a Supabase development project's credentials locally,
-then run the migration and seed before starting Stage 2.
+then run the migration and seed before exercising authentication and the production
+upgrade Phase 1 flows.
+
+---
+
+## Production upgrade — Phase 1: Auth, RBAC and Founder bootstrap
+
+**Status:** source implementation and credential-free verification complete. Database
+application and live Supabase verification are intentionally blocked pending a separate
+Supabase development project; no production database has been touched.
+
+### Implemented
+
+- Replaced the fixed role enum with database-backed `Role`, `Permission`,
+  `RolePermission`, and time-revocable `UserRole` records. The schema also now includes
+  departments, employee records/invitations, and immutable-style audit events needed by
+  later staff and Founder work.
+- Added the 11 requested system-role definitions: Founder/Super Admin, Co-founder,
+  General Admin, Operations Manager, Property Verification Executive, Support Executive,
+  Marketing Manager, Finance Manager, Technical Admin, Property Owner/Partner, and
+  Customer.
+- Seeded only reusable configuration/catalogue data: permissions, system roles, their
+  grants, and amenities. The seed creates no demo people, listings, payments, messages,
+  employees, or Founder.
+- Added Supabase SSR client helpers, the Next.js 16 session-refresh proxy, a real
+  `/login` sign-in/sign-up form, and `/auth/callback` for email/OAuth code exchange.
+- Added account synchronization that derives the Supabase `sub` and email from the
+  server-verified session, creates the RoomSync user in a transaction, assigns only the
+  minimum Customer role, and writes an audit event.
+- Added server-side authorization helpers. Protected APIs resolve active role grants
+  from PostgreSQL on every request and require matching permission/scope; route paths,
+  browser state, and client-supplied role claims do not authorize anything.
+- Added `GET /api/me/permissions`, organization-scoped `GET /api/admin/roles`, and
+  organization-scoped `GET /api/admin/audit-logs` as real database-backed endpoints.
+- Added a local-only `npm run founder:provision` command. It needs an existing active
+  RoomSync account, exact explicit confirmation, and no other active Founder; it is
+  idempotent for the selected account and writes an audit event.
+- Added common browser security response headers and RBAC catalogue tests.
+
+### Security decisions
+
+- Default deny: no role assignment means no protected permission.
+- Elevated role assignment is absent from the public API until the Phase 2 permission
+  builder can validate, authorize, and audit it. New signups cannot self-elevate.
+- Permission scopes are ordered `SELF → ASSIGNED → DEPARTMENT → CITY → ORGANIZATION`.
+  An organization-wide endpoint explicitly requires the last scope.
+- Database/Founder bootstrap values and the Supabase service role key remain server or
+  local-only. The browser sees only the Supabase URL and anon key.
+- Prisma now initializes lazily when a database-backed request runs, so CI/builds do not
+  need a database URL and missing runtime configuration fails clearly rather than being
+  silently ignored.
+
+### Verified without external credentials
+
+- `npm test`: passed (2 RBAC catalogue tests).
+- `npm run db:generate`: passed with Prisma Client 7.10.1.
+- `npx prisma validate`: passed.
+- `npm run typecheck`: passed.
+- `npm run build`: passed; the auth callback, protected APIs, login route and Next.js
+  Proxy are included in the production build.
+- `git diff --check`: passed.
+- `npm audit --omit=dev`: reports four high-severity findings in the current Prisma
+  dependency chain (including `effect` ReDoS); npm reports no available fix. There are
+  no critical findings. This remains a release blocker to reassess when Prisma ships a
+  patched dependency.
+
+### Remaining Phase 1 rollout work
+
+1. Configure a Supabase **development** project in a local `.env` using
+   `.env.example`; add `http://localhost:3000/auth/callback` to Supabase Auth redirects.
+2. Apply the initial migration to that development database, run the seed, and verify
+   the role/permission rows.
+3. Create the intended Founder account using `/login`, then use the documented local
+   provisioning command.
+4. Exercise the protected endpoints using real sessions, including inactive/revoked and
+   insufficient-scope cases, before any production rollout.
+
+### Production-upgrade sequence
+
+- **Phase 2:** Founder dashboard, user/employee management, custom-role permission
+  builder and audited role-assignment mutations.
+- **Phase 3:** Employee, property-verification, partner and support workflows.
+- **Phase 4:** Finance, analytics, tasks and notifications.
+- **Phase 5:** Complete UX migration, security hardening/RLS, rate limiting, end-to-end
+  tests, monitoring and deployment readiness.
